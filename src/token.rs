@@ -1,15 +1,18 @@
-//! Cep18x402 — the demo CEP-18 token Baret uses for x402 settlement.
+//! Cep18x402 — a CEP-18 token for Casper Network with EIP-3009-style
+//! meta-transfers, e.g. for use as a testnet USDC.
 //!
-//! Thin wrapper around the audited `odra_modules` CEP-18 so we can ship a
-//! deployable token wasm for testnet. `init` mints the full initial supply to
-//! the deployer, who then funds the PaymentGuard vault / x402 payers.
+//! Thin wrapper around the audited `odra_modules` CEP-18 so this ships as a
+//! deployable token wasm out of the box. `init` mints the full initial supply
+//! to the deployer.
 //!
 //! Also implements `transfer_with_authorization`: an on-chain,
 //! EIP-3009-style meta-transfer gated by an EIP-712 `TransferWithAuthorization`
-//! signature (see `packages/casper-core/src/x402.ts`), so an x402 payment can
-//! move tokens straight from payer to payee without a prior on-chain
-//! `approve`. The contract independently re-derives the digest and the
-//! signer's account hash — it never trusts a caller-supplied verdict.
+//! signature (see the companion `x402-casper` protocol library), so a
+//! payment can move tokens straight from payer to payee without a prior
+//! on-chain `approve`, and without the payer needing any CSPR for gas — any
+//! third party (a facilitator) can relay the signed authorization and pay
+//! the gas themselves. The contract independently re-derives the digest and
+//! the signer's account hash — it never trusts a caller-supplied verdict.
 
 use crate::eip712::{self, TransferAuthMessage};
 use alloc::vec::Vec;
@@ -125,11 +128,11 @@ impl Cep18x402 {
     /// submit this (typically the facilitator paying gas); only a valid
     /// signature from `from`'s own key authorizes the transfer.
     ///
-    /// `sig_scheme` is `"raw"` (Baret's own extension, signs the EIP-712
-    /// digest directly) or `"casperMessage"` (wallets that only expose
+    /// `sig_scheme` is `"raw"` (wallets that sign the EIP-712 digest
+    /// directly) or `"casperMessage"` (wallets that only expose
     /// signMessage(string), e.g. the official Casper Wallet — confirmed to
-    /// sign `"Casper Message:\n" + hex(digest)` as ASCII bytes; see
-    /// `packages/casper-core/src/x402.ts`).
+    /// sign `"Casper Message:\n" + hex(digest)` as ASCII bytes; see the
+    /// companion `x402-casper` protocol library).
     #[allow(clippy::too_many_arguments)]
     pub fn transfer_with_authorization(
         &mut self,

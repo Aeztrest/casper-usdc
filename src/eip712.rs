@@ -1,12 +1,13 @@
 //! Minimal EIP-712 typed-data hashing for the `TransferWithAuthorization`
-//! message used by Baret's x402 settlement.
+//! message used by this token's x402-style settlement.
 //!
-//! Mirrors `packages/casper-core/src/x402.ts` (which builds the digest via
-//! `@casper-ecosystem/casper-eip-712`'s `hashTypedData`) byte-for-byte: same
-//! keccak256 primitive, same domain fields (`CASPER_DOMAIN_TYPES`), same
-//! `TransferWithAuthorization` struct layout. This lets the contract
-//! independently re-derive the exact digest the off-chain payer signed,
-//! instead of trusting whatever the caller (facilitator) claims it verified.
+//! Mirrors the companion `x402-casper` TypeScript library (which builds the
+//! digest via `@casper-ecosystem/casper-eip-712`'s `hashTypedData`)
+//! byte-for-byte: same keccak256 primitive, same domain fields
+//! (`CASPER_DOMAIN_TYPES`), same `TransferWithAuthorization` struct layout.
+//! This lets the contract independently re-derive the exact digest the
+//! off-chain payer signed, instead of trusting whatever the caller
+//! (facilitator) claims it verified.
 
 use alloc::string::String;
 use alloc::vec::Vec;
